@@ -1,6 +1,15 @@
-# FaceLock - Face Recognition Computer Lock for Windows
+# 🔐 FaceLock - Face Recognition Computer Lock for Windows
 
-FaceLock is a desktop application for Windows 10/11 that automatically locks your PC when you leave and unlocks it only when your face is recognized. It provides an additional layer of security using computer vision and face recognition.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Platform](https://img.shields.io/badge/platform-Windows-blue.svg)](https://www.microsoft.com/windows)
+[![GitHub stars](https://img.shields.io/github/stars/rohit-7620/FaceLock---Face-Recognition-Computer-Lock-for-Windows.svg)](https://github.com/rohit-7620/FaceLock---Face-Recognition-Computer-Lock-for-Windows/stargazers)
+
+FaceLock is a desktop and web application for Windows 10/11 that automatically locks your PC when you leave and unlocks it only when your face is recognized. It provides an additional layer of security using computer vision and face recognition.
+
+## 🌟 New: Web Application Available!
+
+You can now access FaceLock through a **web browser** and share it on your network! See [Web Application](#-web-application) section below.
 
 ## ⚠️ Security Notice
 
@@ -414,6 +423,46 @@ MIT License - see LICENSE file for details.
 This software is provided "as is" without warranty. Use at your own risk. The authors are not responsible for any security breaches, data loss, or unauthorized access that may occur while using this software.
 
 FaceLock is intended as an additional convenience layer, not a replacement for proper Windows authentication and security practices.
+
+## 🌐 Web Application
+
+FaceLock now includes a **web-based interface** that you can share on your network!
+
+### 🌟 Web App Features:
+- 🌐 **Browser Access** - Works on any device with camera
+- 📱 **Mobile Compatible** - iOS, Android, tablets
+- 🔐 **Face Authentication** - Login via face recognition
+- 🔑 **PIN Fallback** - Alternative authentication method
+- 👥 **Multi-User** - Multiple people can enroll
+- 🚀 **Easy Sharing** - Share URL on network
+
+### Quick Start:
+
+**1. Start the Web Server:**
+```bash
+python simple_web_app.py
+# Or double-click: start_web_server.bat
+```
+
+**2. Access URLs:**
+- **Local**: http://localhost:5000
+- **Network**: http://YOUR_IP:5000
+
+**3. Share with Others:**
+- Share the network URL with anyone on your WiFi
+- They can enroll their face and authenticate
+- Works on phones, tablets, and computers
+
+### Web App Documentation:
+- 📖 [WEB_README.md](WEB_README.md) - Complete technical docs
+- 🌍 [SHARE_INSTRUCTIONS.md](SHARE_INSTRUCTIONS.md) - Sharing guide
+- 📊 [WEB_APP_SUMMARY.md](WEB_APP_SUMMARY.md) - Features overview
+- ⚡ [QUICK_START.txt](QUICK_START.txt) - Quick reference
+
+### Demo Mode:
+If `face_recognition` module is not installed, the web app runs in demo mode for testing the UI and flow.
+
+---
 
 ## Contributing
 

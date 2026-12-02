@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceLock - Face Recognition Authentication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .auth-section {
+            margin-bottom: 30px;
+        }
+
+        .video-container {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #000;
+        }
+
+        #video {
+            width: 100%;
+            display: block;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status.success {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .status.warning {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pin-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f5f5f5;
+        }
+
+        .pin-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-align: center;
+            letter-spacing: 5px;
+            font-weight: 600;
+        }
+
+        .pin-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .link a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .features {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f5f5f5;
+        }
+
+        .features h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .feature-item::before {
+            content: "✓";
+            color: #4caf50;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>🔐 FaceLock</h1>
+            <p>Face Recognition Authentication System</p>
+        </div>
+
+        <div id="statusMessage" class="status info">
+            Initializing camera...
+        </div>
+
+        <div class="auth-section">
+            <div class="video-container">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <button id="authenticateBtn" class="btn btn-primary" disabled>
+                Authenticate with Face
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Authenticating...</p>
+            </div>
+        </div>
+
+        <div class="pin-section">
+            <input type="password" id="pinInput" class="pin-input" placeholder="Enter PIN" maxlength="12" pattern="[0-9]*" inputmode="numeric">
+            <button id="pinAuthBtn" class="btn btn-secondary">
+                Authenticate with PIN
+            </button>
+        </div>
+
+        <div class="link">
+            <a href="/enroll">New user? Enroll now</a>
+        </div>
+
+        <div class="features">
+            <h3>Secure Authentication</h3>
+            <div class="feature-item">Face recognition with 128-d encodings</div>
+            <div class="feature-item">Liveness detection (anti-spoofing)</div>
+            <div class="feature-item">Encrypted local storage</div>
+            <div class="feature-item">PIN fallback option</div>
+            <div class="feature-item">Progressive lockout protection</div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const authenticateBtn = document.getElementById('authenticateBtn');
+        const pinAuthBtn = document.getElementById('pinAuthBtn');
+        const pinInput = document.getElementById('pinInput');
+        const statusMessage = document.getElementById('statusMessage');
+        const loading = document.getElementById('loading');
+
+        let stream = null;
+
+        // Initialize camera
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                video.srcObject = stream;
+                
+                video.onloadedmetadata = () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    authenticateBtn.disabled = false;
+                    updateStatus('Ready to authenticate. Position your face in the camera.', 'info');
+                };
+            } catch (err) {
+                console.error('Camera error:', err);
+                updateStatus('Could not access camera. Please allow camera permissions.', 'error');
+            }
+        }
+
+        // Check system status
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                if (!data.enrolled) {
+                    updateStatus('System not enrolled. Please enroll first.', 'warning');
+                    authenticateBtn.disabled = true;
+                    return;
+                }
+
+                if (data.locked_out) {
+                    updateStatus(`Too many failed attempts. Try again in ${data.lockout_remaining}s`, 'error');
+                    authenticateBtn.disabled = true;
+                    setTimeout(checkStatus, 5000);
+                    return;
+                }
+            } catch (err) {
+                console.error('Status check error:', err);
+            }
+        }
+
+        // Update status message
+        function updateStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status ${type}`;
+        }
+
+        // Capture and authenticate
+        async function authenticate() {
+            try {
+                loading.classList.add('active');
+                authenticateBtn.disabled = true;
+                updateStatus('Analyzing face...', 'info');
+
+                // Capture frame
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = canvas.toDataURL('image/jpeg');
+
+                // Send to server
+                const response = await fetch('/api/authenticate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: imageData })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    updateStatus('Authentication successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1000);
+                } else {
+                    updateStatus(data.message, 'error');
+                    authenticateBtn.disabled = false;
+                    
+                    if (data.locked_out) {
+                        setTimeout(checkStatus, data.lockout_remaining * 1000);
+                    }
+                }
+            } catch (err) {
+                console.error('Authentication error:', err);
+                updateStatus('Authentication failed. Please try again.', 'error');
+                authenticateBtn.disabled = false;
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+
+        // PIN authentication
+        async function authenticateWithPIN() {
+            const pin = pinInput.value.trim();
+            
+            if (!pin || !/^\d{6,12}$/.test(pin)) {
+                updateStatus('PIN must be 6-12 digits', 'error');
+                return;
+            }
+
+            try {
+                loading.classList.add('active');
+                pinAuthBtn.disabled = true;
+                updateStatus('Verifying PIN...', 'info');
+
+                const response = await fetch('/api/authenticate_pin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    updateStatus('PIN authentication successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1000);
+                } else {
+                    updateStatus(data.message, 'error');
+                    pinAuthBtn.disabled = false;
+                    pinInput.value = '';
+                    
+                    if (data.locked_out) {
+                        setTimeout(checkStatus, 5000);
+                    }
+                }
+            } catch (err) {
+                console.error('PIN authentication error:', err);
+                updateStatus('PIN authentication failed. Please try again.', 'error');
+                pinAuthBtn.disabled = false;
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+
+        // Event listeners
+        authenticateBtn.addEventListener('click', authenticate);
+        pinAuthBtn.addEventListener('click', authenticateWithPIN);
+        
+        pinInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                authenticateWithPIN();
+            }
+        });
+
+        // Initialize
+        initCamera();
+        checkStatus();
+    </script>
+</body>
+</html>

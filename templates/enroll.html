@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceLock - Enrollment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .step::before {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            right: -50%;
+            height: 2px;
+            background: #e0e0e0;
+            z-index: -1;
+        }
+
+        .step:last-child::before {
+            display: none;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            color: #999;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .step.active .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: #4caf50;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .step.active .step-label {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .video-container {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #000;
+        }
+
+        #video {
+            width: 100%;
+            display: block;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status.success {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pin-section {
+            display: none;
+        }
+
+        .pin-section.active {
+            display: block;
+        }
+
+        .pin-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-align: center;
+            letter-spacing: 5px;
+            font-weight: 600;
+        }
+
+        .pin-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .link a:hover {
+            text-decoration: underline;
+        }
+
+        .instructions {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #f57c00;
+        }
+
+        .instructions h3 {
+            color: #f57c00;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>🔐 FaceLock</h1>
+            <p>Face Recognition Enrollment</p>
+        </div>
+
+        <div class="step-indicator">
+            <div class="step active" id="step1">
+                <div class="step-number">1</div>
+                <div class="step-label">Capture</div>
+            </div>
+            <div class="step" id="step2">
+                <div class="step-number">2</div>
+                <div class="step-label">Set PIN</div>
+            </div>
+            <div class="step" id="step3">
+                <div class="step-number">3</div>
+                <div class="step-label">Complete</div>
+            </div>
+        </div>
+
+        <div id="captureSection">
+            <div class="instructions">
+                <h3>Instructions:</h3>
+                <ul>
+                    <li>Position your face clearly in the camera</li>
+                    <li>Ensure good lighting on your face</li>
+                    <li>Remove sunglasses or hats</li>
+                    <li>We'll capture 10 samples from different angles</li>
+                </ul>
+            </div>
+
+            <div class="video-container">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <div id="statusMessage" class="status info">
+                Initializing camera...
+            </div>
+
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <button id="captureBtn" class="btn btn-primary" disabled>
+                Start Capture (0/10)
+            </button>
+        </div>
+
+        <div id="pinSection" class="pin-section">
+            <div class="instructions">
+                <h3>Set Your Fallback PIN:</h3>
+                <ul>
+                    <li>PIN must be 6-12 digits</li>
+                    <li>Use this PIN if face recognition fails</li>
+                    <li>Remember your PIN - it cannot be recovered</li>
+                </ul>
+            </div>
+
+            <input type="password" id="pinInput" class="pin-input" placeholder="Enter PIN (6-12 digits)" maxlength="12" pattern="[0-9]*" inputmode="numeric">
+            <input type="password" id="pinConfirm" class="pin-input" placeholder="Confirm PIN" maxlength="12" pattern="[0-9]*" inputmode="numeric">
+            
+            <button id="savePinBtn" class="btn btn-primary">
+                Complete Enrollment
+            </button>
+        </div>
+
+        <div class="link">
+            <a href="/">Back to Login</a>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const captureBtn = document.getElementById('captureBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        const progressFill = document.getElementById('progressFill');
+        const captureSection = document.getElementById('captureSection');
+        const pinSection = document.getElementById('pinSection');
+        const pinInput = document.getElementById('pinInput');
+        const pinConfirm = document.getElementById('pinConfirm');
+        const savePinBtn = document.getElementById('savePinBtn');
+
+        let stream = null;
+        let capturedImages = [];
+        const totalSamples = 10;
+        let capturing = false;
+
+        const prompts = [
+            "Look straight at the camera",
+            "Turn slightly to the left",
+            "Turn slightly to the right",
+            "Look up slightly",
+            "Look down slightly",
+            "Look straight again",
+            "Tilt head to the left",
+            "Tilt head to the right",
+            "Look straight (almost done)",
+            "Final capture - look straight"
+        ];
+
+        // Initialize camera
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                video.srcObject = stream;
+                
+                video.onloadedmetadata = () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    captureBtn.disabled = false;
+                    updateStatus('Ready to begin. Click "Start Capture" when ready.', 'info');
+                };
+            } catch (err) {
+                console.error('Camera error:', err);
+                updateStatus('Could not access camera. Please allow camera permissions.', 'error');
+            }
+        }
+
+        // Update status message
+        function updateStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status ${type}`;
+        }
+
+        // Update progress
+        function updateProgress() {
+            const progress = (capturedImages.length / totalSamples) * 100;
+            progressFill.style.width = `${progress}%`;
+            captureBtn.textContent = `Capture Next (${capturedImages.length}/${totalSamples})`;
+        }
+
+        // Capture samples
+        async function captureSamples() {
+            if (capturing) return;
+            
+            capturing = true;
+            captureBtn.disabled = true;
+
+            for (let i = 0; i < totalSamples; i++) {
+                updateStatus(prompts[i], 'info');
+                
+                // Wait 2 seconds for user to position
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Countdown
+                for (let count = 3; count > 0; count--) {
+                    updateStatus(`${prompts[i]} - ${count}`, 'info');
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+                
+                // Capture
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = canvas.toDataURL('image/jpeg');
+                capturedImages.push(imageData);
+                
+                updateProgress();
+                updateStatus('Captured! ✓', 'success');
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+
+            // Complete capture phase
+            updateStatus('All samples captured! Now set your PIN.', 'success');
+            document.getElementById('step1').classList.add('completed');
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            
+            // Show PIN section
+            setTimeout(() => {
+                captureSection.style.display = 'none';
+                pinSection.classList.add('active');
+            }, 1500);
+        }
+
+        // Save enrollment
+        async function saveEnrollment() {
+            const pin = pinInput.value.trim();
+            const confirmPin = pinConfirm.value.trim();
+
+            // Validate PIN
+            if (!pin || !/^\d{6,12}$/.test(pin)) {
+                updateStatus('PIN must be 6-12 digits', 'error');
+                return;
+            }
+
+            if (pin !== confirmPin) {
+                updateStatus('PINs do not match', 'error');
+                return;
+            }
+
+            try {
+                savePinBtn.disabled = true;
+                updateStatus('Saving enrollment data...', 'info');
+
+                const response = await fetch('/api/enroll', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        images: capturedImages,
+                        pin: pin
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('step2').classList.add('completed');
+                    document.getElementById('step2').classList.remove('active');
+                    document.getElementById('step3').classList.add('active');
+                    document.getElementById('step3').classList.add('completed');
+                    
+                    updateStatus('Enrollment successful! Redirecting to login...', 'success');
+                    
+                    // Stop camera
+                    if (stream) {
+                        stream.getTracks().forEach(track => track.stop());
+                    }
+
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    updateStatus(data.message, 'error');
+                    savePinBtn.disabled = false;
+                }
+            } catch (err) {
+                console.error('Enrollment error:', err);
+                updateStatus('Enrollment failed. Please try again.', 'error');
+                savePinBtn.disabled = false;
+            }
+        }
+
+        // Event listeners
+        captureBtn.addEventListener('click', captureSamples);
+        savePinBtn.addEventListener('click', saveEnrollment);
+        
+        pinConfirm.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                saveEnrollment();
+            }
+        });
+
+        // Initialize
+        initCamera();
+    </script>
+</body>
+</html>
